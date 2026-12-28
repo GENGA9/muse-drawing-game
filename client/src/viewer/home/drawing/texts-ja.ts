@@ -10,7 +10,6 @@ const PROBLEMS: Readonly<Record<string, string>> = {
 export const JAPANESE_TEXTS: Texts = {
   title: "ミューズとスケッチクイズ",
   lettering: [{ size: "small", text: "ミューズと" }, { size: "large", text: "スケッチクイズ" }],
-  tagline: "5回ずつ交代で絵を描いて、何の絵かを当て合います。",
   greeting: "一緒に描いてみませんか？交代で描いて、当てっこしましょう。",
   museName: "ミューズ",
   chooseLanguage: "言語",

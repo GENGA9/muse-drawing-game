@@ -15,7 +15,6 @@ interface Waiting {
 export interface Texts {
   title: string;
   lettering: readonly { size: "small" | "large"; text: string }[];
-  tagline: string;
   greeting: string;
   museName: string;
   chooseLanguage: string;
@@ -167,7 +166,6 @@ export interface Texts {
 export const KOREAN_TEXTS: Texts = {
   title: DRAWING_GAME_TITLE,
   lettering: [{ size: "small", text: "뮤즈와" }, { size: "large", text: "스케치 퀴즈" }],
-  tagline: "다섯 번씩 번갈아 그리고, 서로 무엇을 그렸는지 맞혀요.",
   greeting: "같이 그려 볼까요? 번갈아 그리고 맞혀요.",
   museName: "뮤즈",
   chooseLanguage: "언어",

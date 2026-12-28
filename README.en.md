@@ -46,13 +46,6 @@ If you’ve already installed the game, copy this message and send it to Muse.
 
 [Update guide (in Korean)](UPDATE.md)
 
-## What has been checked
-
-- New installations, updates, rollback and full ten-turn games were checked in a simulated Space and in a browser at desktop and phone sizes, in all three languages. Muse’s drawings and answers were prepared in advance.
-- A full game with the real Muse in English or Japanese hasn’t been checked yet.
-- One game calls on Muse 10–45 times, including automatic retries. Pressing “Ask again” adds more. These calls use up your Muse allowance.
-- If Muse doesn’t answer in time, you can skip the turn, and it won’t count toward the score.
-
 ## Terms of use
 
 - The client and server code, styles and SQL are under the [MIT License](LICENSE).

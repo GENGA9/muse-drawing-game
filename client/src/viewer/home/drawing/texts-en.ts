@@ -12,7 +12,6 @@ const PROBLEMS: Readonly<Record<string, string>> = {
 export const ENGLISH_TEXTS: Texts = {
   title: "Sketch Quiz with Muse",
   lettering: [{ size: "large", text: "Sketch Quiz" }, { size: "small", text: "with Muse" }],
-  tagline: "Take turns drawing, five each, and guess what the other drew.",
   greeting: "Shall we draw together? We'll take turns sketching and guessing.",
   museName: "Muse",
   chooseLanguage: "Language",

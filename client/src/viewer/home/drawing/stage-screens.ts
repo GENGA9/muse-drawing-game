@@ -4,6 +4,7 @@ import type { CutScene } from "./game";
 import { button, group, showText } from "./dom-parts";
 import type { GameScore } from "./score";
 import { KOREAN_TEXTS, type Texts } from "./texts";
+import { titleLetteringImage } from "./title-lettering";
 import { Wording } from "./wording";
 
 export interface Speech {
@@ -45,12 +46,23 @@ export interface TitleState extends Speech {
 }
 
 function lettering(wording: Wording): HTMLElement {
-  const heading = wording.name(createElement("h3", { className: "drawing-lettering" }), ({ title }) => title);
-  wording.keep((texts) => heading.replaceChildren(...texts.lettering.map(({ size, text }) => {
-    const part = createElement("span", { className: `drawing-lettering-${size}`, textContent: text });
-    part.setAttribute("aria-hidden", "true");
-    return part;
-  })));
+  const heading = wording.name(createElement("h1", { className: "drawing-lettering" }), ({ title }) => title);
+  wording.keep(({ lettering, locale }) => {
+    const fallback = createElement("span", { className: "drawing-lettering-text" });
+    fallback.append(...lettering.map(({ size, text }) =>
+      createElement("span", { className: "drawing-lettering-" + size, textContent: text }),
+    ));
+    const source = titleLetteringImage(locale);
+    if (!source) {
+      heading.replaceChildren(fallback);
+      return;
+    }
+    const image = createElement("img", { className: "drawing-lettering-image", alt: "", hidden: true });
+    image.addEventListener("load", () => { image.hidden = false; });
+    image.addEventListener("error", () => { image.hidden = true; });
+    heading.replaceChildren(image, fallback);
+    image.src = source;
+  });
   return heading;
 }
 
@@ -73,7 +85,7 @@ export class TitleScreen {
     this.history = wording.button(({ seeHistory }) => seeHistory, "secondary", actions.openHistory);
     this.status.setAttribute("role", "status");
     this.element.append(
-      group("drawing-title-head", lettering(wording), wording.text(createElement("p", { className: "drawing-tagline" }), ({ tagline }) => tagline)),
+      group("drawing-title-head", lettering(wording)),
       group("drawing-title-menu", this.bubble.element, this.record, this.status, this.start, this.resume, this.history, this.note),
     );
   }
