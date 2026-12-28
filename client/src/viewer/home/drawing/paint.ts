@@ -1,7 +1,8 @@
 import { paintedStroke, PAPER, type Picture, type Stroke } from "./contract.js";
 import { headOfPath, layerShares, smoothStroke, type Point } from "./strokes.js";
-
 import { colorNamed, INK_WIDTH } from "./stroke-geometry.js";
+import { KOREAN_TEXTS } from "./texts";
+
 const SENT_SIDE = 480;
 const PREVIEW_SIDE = 48;
 const BRAILLE_POINTS = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [0, 3], [1, 3]] as const;
@@ -99,7 +100,7 @@ function inkPreview(canvas: HTMLCanvasElement): string | undefined {
   return rows.join("\n");
 }
 
-export function pictureOf(paint: (canvas: HTMLCanvasElement) => void): Picture {
+export function pictureOf(paint: (canvas: HTMLCanvasElement) => void, tooBig = KOREAN_TEXTS.pictureTooBig): Picture {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SENT_SIDE;
   paint(canvas);
@@ -110,5 +111,5 @@ export function pictureOf(paint: (canvas: HTMLCanvasElement) => void): Picture {
     const jpeg = canvas.toDataURL("image/jpeg", quality);
     if (jpeg.length <= MOST_SENT_CHARS) return { mime: "image/jpeg", data: jpeg.slice(jpeg.indexOf(",") + 1), ...(preview && { preview }) };
   }
-  throw new Error("그림이 너무 커서 보낼 수 없어요.");
+  throw new Error(tooBig);
 }

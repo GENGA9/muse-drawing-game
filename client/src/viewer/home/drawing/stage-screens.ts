@@ -2,8 +2,9 @@ import { createElement } from "../../desktop/dom";
 import { ROUNDS_PER_GAME } from "./contract";
 import type { CutScene } from "./game";
 import { button, group, showText } from "./dom-parts";
-import { MOOD_NAMES, type GameScore } from "./score";
-import { DRAWING_GAME_TITLE } from "./title";
+import type { GameScore } from "./score";
+import { KOREAN_TEXTS, type Texts } from "./texts";
+import { Wording } from "./wording";
 
 export interface Speech {
   speaker: string;
@@ -28,10 +29,9 @@ class Bubble {
   }
 }
 
-const dateText = (at: number): string => new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(at);
-
-export function recordParts({ hits, mood, finishedAt }: GameScore): string[] {
-  return [`최고 기록 ${hits}/${ROUNDS_PER_GAME}`, MOOD_NAMES[mood], dateText(finishedAt)].filter((part) => part !== "");
+export function recordParts({ hits, mood, finishedAt }: GameScore, texts: Texts = KOREAN_TEXTS): string[] {
+  const date = new Intl.DateTimeFormat(texts.locale, { dateStyle: "medium" }).format(finishedAt);
+  return [texts.best(`${hits}/${ROUNDS_PER_GAME}`), texts.moods[mood], date].filter((part) => part !== "");
 }
 
 export interface TitleState extends Speech {
@@ -41,14 +41,16 @@ export interface TitleState extends Speech {
   unfinished: { finished: number; hits: number } | null;
   calls: { least: number; most: number };
   hasHistory: boolean;
+  notice: string;
 }
 
-function lettering(): HTMLElement {
-  const heading = createElement("h3", { className: "drawing-lettering", ariaLabel: DRAWING_GAME_TITLE });
-  const small = createElement("span", { className: "drawing-lettering-small", textContent: "뮤즈와" });
-  const large = createElement("span", { className: "drawing-lettering-large", textContent: "스케치 퀴즈" });
-  for (const part of [small, large]) part.setAttribute("aria-hidden", "true");
-  heading.append(small, large);
+function lettering(wording: Wording): HTMLElement {
+  const heading = wording.name(createElement("h3", { className: "drawing-lettering" }), ({ title }) => title);
+  wording.keep((texts) => heading.replaceChildren(...texts.lettering.map(({ size, text }) => {
+    const part = createElement("span", { className: `drawing-lettering-${size}`, textContent: text });
+    part.setAttribute("aria-hidden", "true");
+    return part;
+  })));
   return heading;
 }
 
@@ -64,29 +66,30 @@ export class TitleScreen {
   private readonly note = createElement("p", { className: "drawing-note" });
   private shownRecord = "";
 
-  constructor(actions: { start(): void; resume(): void; openHistory(): void }) {
-    this.start = button("게임 시작", "drawing-main-button drawing-start", actions.start);
+  constructor(actions: { start(): void; resume(): void; openHistory(): void }, private readonly wording = new Wording()) {
+    this.start = wording.button(({ start }) => start, "drawing-main-button drawing-start", actions.start);
     this.resume = button("", "drawing-resume", actions.resume);
-    this.resume.append(createElement("span", { textContent: "이어서 하기" }), this.resumeNote);
-    this.history = button("지난 그림 보기", "secondary", actions.openHistory);
+    this.resume.append(wording.text(createElement("span"), ({ resume }) => resume), this.resumeNote);
+    this.history = wording.button(({ seeHistory }) => seeHistory, "secondary", actions.openHistory);
     this.status.setAttribute("role", "status");
     this.element.append(
-      group("drawing-title-head", lettering(), createElement("p", { className: "drawing-tagline", textContent: "다섯 번씩 번갈아 그리고, 서로 무엇을 그렸는지 맞혀요." })),
+      group("drawing-title-head", lettering(wording), wording.text(createElement("p", { className: "drawing-tagline" }), ({ tagline }) => tagline)),
       group("drawing-title-menu", this.bubble.element, this.record, this.status, this.start, this.resume, this.history, this.note),
     );
   }
 
   render(state: TitleState): void {
     const { isLoading, problem, best, unfinished, calls } = state;
+    const { texts } = this.wording;
     this.bubble.say(state);
     this.start.disabled = isLoading;
     this.resume.hidden = unfinished === null;
-    showText(this.resumeNote, unfinished ? `${unfinished.finished}번째 차례까지 ${unfinished.hits}번 맞힘` : "");
+    showText(this.resumeNote, unfinished ? texts.resumeNote(unfinished.finished, unfinished.hits) : "");
     this.history.hidden = !state.hasHistory;
     this.record.toggleAttribute("data-best", best !== null);
-    this.renderRecord(isLoading || problem !== null ? [] : best ? recordParts(best) : ["열 번을 다 채우면 최고 기록이 남아요."]);
-    showText(this.status, isLoading ? "준비하고 있어요." : problem !== null ? `지난 기록을 읽지 못했어요. 그래도 시작할 수 있어요. ${problem}` : "");
-    showText(this.note, isLoading ? "" : `${unfinished ? "이어서 하면 뮤즈를" : "한 판에 뮤즈를"} ${calls.least}~${calls.most}번 불러요. 자동으로 다시 묻는 횟수도 포함해요.`);
+    this.renderRecord(isLoading || problem !== null ? [] : best ? recordParts(best, texts) : [texts.noBest]);
+    showText(this.status, isLoading ? texts.preparing : problem !== null ? texts.historyUnread(texts.problem(problem)) : state.notice);
+    showText(this.note, isLoading ? "" : (unfinished ? texts.callsForResume : texts.callsForGame)(calls.least, calls.most));
   }
 
   private renderRecord(parts: readonly string[]): void {
@@ -97,14 +100,6 @@ export class TitleScreen {
     this.record.replaceChildren(...parts.map((part, index) => createElement("span", { textContent: index < parts.length - 1 ? `${part} · ` : part })));
   }
 }
-
-const CUT_NAMES: Readonly<Record<CutScene, string>> = {
-  "my-turn": "내 차례",
-  "muse-turn": "뮤즈 차례",
-  hit: "정답!",
-  miss: "아쉬워요",
-  "new-record": "신기록!",
-};
 
 export interface CutState extends Speech {
   scene: CutScene;
@@ -117,9 +112,9 @@ export class CutScreen {
   private readonly note = createElement("span", { className: "drawing-cut-note" });
   private readonly bubble = new Bubble("span");
 
-  constructor(onSkip: () => void) {
+  constructor(onSkip: () => void, private readonly wording = new Wording()) {
     const words = createElement("span", { className: "drawing-cut-words" });
-    words.append(this.note, this.name, this.bubble.element, createElement("small", { textContent: "누르면 바로 넘어가요" }));
+    words.append(this.note, this.name, this.bubble.element, wording.text(createElement("small"), ({ skipCut }) => skipCut));
     this.element.append(words);
     this.element.addEventListener("click", onSkip);
     this.element.addEventListener("keydown", (event) => {
@@ -128,7 +123,7 @@ export class CutScreen {
   }
 
   render(state: CutState): void {
-    showText(this.name, CUT_NAMES[state.scene]);
+    showText(this.name, this.wording.texts.cuts[state.scene]);
     showText(this.note, state.note);
     this.bubble.say(state);
   }
@@ -144,18 +139,19 @@ export class RestScreen {
   private readonly score = createElement("p", { className: "drawing-rest-score" });
   private readonly bubble = new Bubble();
 
-  constructor(actions: { goOn(): void; quit(): void }) {
+  constructor(actions: { goOn(): void; quit(): void }, private readonly wording = new Wording()) {
     this.element.append(
-      createElement("h3", { textContent: "잠깐 쉬어 가요" }),
+      wording.text(createElement("h3"), ({ restTitle }) => restTitle),
       this.score,
       this.bubble.element,
-      group("drawing-row", button("계속하기", "drawing-main-button", actions.goOn), button("그만두기", "secondary", actions.quit)),
+      group("drawing-row", wording.button(({ goOn }) => goOn, "drawing-main-button", actions.goOn), wording.button(({ quit }) => quit, "secondary", actions.quit)),
     );
   }
 
   render(state: RestState): void {
     const { hits, counted } = state;
-    showText(this.score, counted ? `지금까지 ${counted}번 중 ${hits}번 맞혔어요.` : "지금까지 점수에 들어간 차례가 없어요.");
+    const { texts } = this.wording;
+    showText(this.score, counted ? texts.scoreSoFar(counted, hits) : texts.noScoreYet);
     this.bubble.say(state);
   }
 }

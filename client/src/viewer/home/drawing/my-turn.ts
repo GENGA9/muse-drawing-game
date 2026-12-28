@@ -12,8 +12,7 @@ import {
   type RoomDrawing,
   type TurnGuess,
 } from "./contract";
-import { initialsOf } from "./initials";
-import { isNearAnswer, isSameAnswer } from "./judge";
+import { KOREAN, type LanguagePack } from "./language-pack";
 import { MuseCall } from "./muse-call";
 import type { OfferedWord } from "./my-words";
 import { TurnClock } from "./turn-clock";
@@ -29,6 +28,7 @@ export type MyTurnEvent =
   | { kind: "done" };
 
 export interface MyTurnHost extends DrawingHost {
+  language?: LanguagePack;
   hasInk(): boolean;
   takePicture(): Picture;
   onEvent(event: MyTurnEvent): void;
@@ -50,6 +50,7 @@ export class MyTurn {
   private sendWhenAnswered = false;
   private writingDenied = false;
   private saidTenLeft = false;
+  private readonly language: LanguagePack;
 
   constructor(
     private readonly port: RoomDrawing,
@@ -59,6 +60,7 @@ export class MyTurn {
     held = false,
   ) {
     this.clock = new TurnClock(DRAW_SECONDS * 1000, host.now);
+    this.language = host.language ?? KOREAN;
     this.chooseBy = held ? null : host.now() + CHOOSE_SECONDS * 1000;
   }
 
@@ -135,7 +137,7 @@ export class MyTurn {
       guess.correct = true;
       return this.end("hit");
     }
-    guess.near = isNearAnswer(this.word!, guess.text);
+    guess.near = this.language.answers.isNear(this.word!, guess.text);
     if (this.sendsLeft === 0) return this.end("miss");
     this.carryOn();
   }
@@ -184,17 +186,18 @@ export class MyTurn {
     this.lastPicture = { mime, data };
     const last = this.guesses.at(-1);
     const nearGuess = last?.near ? { nearGuess: last.text } : {};
-    const { word, hint } = this.word!;
-    const initials = initialsOf(word);
+    const { hint } = this.word!;
+    const { language, answers } = this.language;
+    const initials = answers.hintOf(this.word!);
     const ask = (route: GuessRoute, attempt: number) => this.port.askGuess({
-      taskId, roundId: this.roundId, sequence, route, attempt, hint, initials, ...nearGuess, mime, picture: data, ...(preview && { preview }),
+      ...(language !== "ko" && { language }), taskId, roundId: this.roundId, sequence, route, attempt, hint, initials, ...nearGuess, mime, picture: data, ...(preview && { preview }),
     });
     this.calls.push(new MuseCall(this.port, this.host, { taskId, kind: "guess", sequence, route: "inference" }, ask, (call) => this.heard(call)));
     this.host.onEvent({ kind: "sent", early });
   }
 
   private judge(guess: string): boolean {
-    return isSameAnswer(this.word!, guess);
+    return this.language.answers.isSame(this.word!, guess);
   }
 
   private heard(call: MuseCall): void {
@@ -204,7 +207,7 @@ export class MyTurn {
     const text = task.guess ?? "";
     const sawWriting = task.sawWriting && !this.writingDenied;
     const correct = !sawWriting && this.judge(text);
-    const near = !sawWriting && isNearAnswer(this.word!, text);
+    const near = !sawWriting && this.language.answers.isNear(this.word!, text);
     this.guesses.push({ text, correct, near, accepted: false, at: Math.round(this.clock.elapsedMs) });
     this.hitLine = task.hitLine;
     if (correct) return this.end("hit");

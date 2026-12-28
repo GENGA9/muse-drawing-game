@@ -1,5 +1,6 @@
 export interface AnswerWord {
   word: string;
+  reading?: string;
   accept: readonly string[];
   keys?: readonly (readonly string[])[];
 }

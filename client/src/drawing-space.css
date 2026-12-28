@@ -65,6 +65,22 @@
   border: 1px solid transparent;
 }
 
+#muse-drawing-game .drawing-answer input {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--muse-ui-field-line);
+  border-radius: var(--muse-ui-radius-control);
+  background: var(--muse-ui-field);
+  color: var(--muse-ui-ink);
+}
+
+#muse-drawing-game .drawing-answer button {
+  padding: 0.35rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--muse-ui-radius-control);
+  background: var(--muse-ui-accent);
+  color: var(--muse-ui-on-accent);
+}
+
 @media (min-width: 740px) and (min-height: 620px) {
   #muse-drawing-game .drawing {
     width: min(calc(100% - 2rem), 73rem);
