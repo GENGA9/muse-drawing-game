@@ -1,0 +1,76 @@
+#muse-drawing-game {
+  --muse-ui-panel: #fbfcff;
+  --muse-ui-field: #fff;
+  --muse-ui-tint: #eef2f8;
+  --muse-ui-bubble: #e4e9f3;
+  --muse-ui-line: #d5dceb;
+  --muse-ui-field-line: #7d879f;
+  --muse-ui-ink: #333d56;
+  --muse-ui-muted: #555f79;
+  --muse-ui-accent: #4a6da8;
+  --muse-ui-accent-strong: #365487;
+  --muse-ui-accent-soft: #dfe8f7;
+  --muse-ui-accent-pale: #9db5da;
+  --muse-ui-on-accent: #fff;
+  --muse-ui-alert: #a62a50;
+  --muse-ui-radius: 0.85rem;
+  --muse-ui-radius-control: 0.55rem;
+  --talk-panel: #34466a;
+  --talk-edge: #2c3b58;
+  --talk-ink: #fff;
+  --talk-muted: #dfe7f7;
+  --talk-accent: #fff;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e7edf7;
+  color: var(--muse-ui-ink);
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+#muse-drawing-game *,
+#muse-drawing-game *::before,
+#muse-drawing-game *::after {
+  box-sizing: border-box;
+}
+
+#muse-drawing-game .drawing {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 73rem);
+  height: min(100%, 54rem);
+  min-width: 0;
+  min-height: 0;
+  background: var(--muse-ui-panel);
+}
+
+:where(#muse-drawing-game) :is(button, input, select) {
+  font: inherit;
+}
+
+#muse-drawing-game button:enabled {
+  cursor: pointer;
+}
+
+#muse-drawing-game .drawing-back {
+  display: none;
+}
+
+#muse-drawing-game .drawing-main-button {
+  border: 1px solid transparent;
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #muse-drawing-game .drawing {
+    width: min(calc(100% - 2rem), 73rem);
+    height: min(calc(100% - 2rem), 54rem);
+    border: 1px solid var(--muse-ui-line);
+    border-radius: 1.15rem;
+    box-shadow: 0 1rem 3rem #33476a18;
+  }
+}
