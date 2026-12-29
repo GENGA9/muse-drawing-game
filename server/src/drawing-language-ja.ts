@@ -59,7 +59,7 @@ const whatOf = (hint: WordHint | null): string => (hint && WHAT[hint]) || PLAIN_
 
 const clues = (hint: WordHint | null, initials: string | null): string[] => [
   ...(hint ? [`今回のお題の種類は「${HINTS[hint]}」です。`] : []),
-  ...(initials ? [`読みのヒント：${initials}。お題をひらがなで読んだときの最初の文字と文字数です。_は隠れた1文字で、小さい「ゃ」「っ」や「ー」も1文字に数えます。全部で${[...initials].length}文字に正確に合わせてください。`] : []),
+  ...(initials ? [`読みのヒント：${initials}。お題をひらがなで読んだときの、言葉の区切りごとの最初の文字と文字数です。長い区切りは途中の文字もいくつか見えています。空白は区切りで、文字数に数えず、答えにも書きません。_は隠れた1文字で、小さい「ゃ」「っ」や「ー」も1文字に数えます。全部で${[...initials.replaceAll(" ", "")].length}文字に正確に合わせてください。`] : []),
 ];
 
 const earlierGuesses = (earlier: readonly EarlierGuess[]): string[] =>

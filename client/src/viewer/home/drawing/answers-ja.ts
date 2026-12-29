@@ -4,6 +4,8 @@ import type { AnswerWord } from "./judge";
 const LEAST_KANA = 3;
 const SHARED_KANA = 4;
 const ONE_SLIP = 7;
+const LONG_PHRASE = 6;
+const EXTRA_GAP = 4;
 const SMALL = "ぁぃぅぇぉっゃゅょゎ";
 const LARGE = "あいうえおつやゆよわ";
 
@@ -71,9 +73,24 @@ export function mentionsJapanese(text: string, part: string): boolean {
   return [...name].length > 1 ? said.includes(name) : runsOf(said).includes(name);
 }
 
-export const japaneseLetters = (entry: AnswerWord): string => readingOf(entry);
+export const japaneseLetters = (entry: AnswerWord): string => entry.spacedReading?.split(" ").map(japaneseKey).join(" ") ?? readingOf(entry);
 
-export function japaneseHint(entry: AnswerWord): string {
-  const [first = "", ...rest] = japaneseLetters(entry);
-  return first + "_".repeat(rest.length);
+const isHintful = (letter: string | undefined): boolean => letter !== undefined && !`${SMALL}んー`.includes(letter);
+
+function extraPlaces(letters: readonly string[]): number[] {
+  const places: number[] = [];
+  if (letters.length < LONG_PHRASE) return places;
+  for (let target = EXTRA_GAP; target < letters.length; target += EXTRA_GAP) {
+    const place = [target, target - 1, target + 1].find((index) => isHintful(letters[index]));
+    if (place !== undefined) places.push(place);
+  }
+  return places;
 }
+
+function hintOfPhrase(phrase: string): string {
+  const letters = [...phrase];
+  const shown = new Set([0, ...extraPlaces(letters)]);
+  return letters.map((letter, index) => (shown.has(index) ? letter : "_")).join("");
+}
+
+export const japaneseHint = (entry: AnswerWord): string => japaneseLetters(entry).split(" ").map(hintOfPhrase).join(" ");

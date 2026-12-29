@@ -21,6 +21,7 @@ export interface DrawingWord {
   level: WordLevel;
   clue?: string;
   reading?: string;
+  spacedReading?: string;
   accept: readonly string[];
   keys?: readonly (readonly string[])[];
 }

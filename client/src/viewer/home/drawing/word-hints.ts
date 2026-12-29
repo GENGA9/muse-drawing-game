@@ -19,6 +19,7 @@ export type WordLevel = "easy" | "normal" | "hard";
 export interface NewWord {
   word: string;
   reading?: string;
+  spacedReading?: string;
   hint: NewHint;
   level: WordLevel;
   accept: readonly string[];

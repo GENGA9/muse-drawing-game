@@ -69,7 +69,7 @@ export const JAPANESE_TEXTS: Texts = {
   pictureOf: (word) => `${word}の絵`,
   noPicture: "絵なし",
   topic: (word) => `お題：${word}`,
-  lettersLabel: (letters) => `読みのヒント ${letters.replace(/_/gu, "まる")}、全部で${letters.length}文字`,
+  lettersLabel: (letters) => `読みのヒント ${letters.replace(/_/gu, "まる").replace(/ /gu, "、")}、全部で${letters.replace(/ /gu, "").length}文字`,
   myPicture: "あなたの絵",
   musePicture: "ミューズの絵",
   verdicts: { writing: "文字が見えました", correct: "正解です", near: "おしいです", wrong: "違います" },
